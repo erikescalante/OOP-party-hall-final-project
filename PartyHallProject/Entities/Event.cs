@@ -1,73 +1,86 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-namespace partyHall.Entities;
+namespace PartyHallProject.Entities;
 
-sealed public class Event
+public sealed class Event
 {
     //variables
-    public int Id {get; init;}
-    public string EventType {get; private set;}
-    public Customer? Client {get; private set;}
-    public Organizer InCharge {get; private set;}
-    public double Deposit {get; private set;}
-    private DateTime EventDate;
-    private List<(Service service, int quantity)> ListOfServices;
+    public string Id { get; init; }
+    public Customer? Client { get; init; }
+    private string _eventType;
+    private double _deposit;
+    public Organizer? InCharge { get; private set; }
+    private DateTime _eventDate;
+    private List<(Service service, int quantity)> _listOfServices;
     
     //constructors
-    public Event(int id, string eventType)
+    public Event(string id, string eventType)
     {
-        Id = id;
-        EventType = eventType;
-        ListOfServices = new();
+        Id = id.Trim().ToUpper();
+        _eventType = eventType.Trim().ToLower();
+        _listOfServices = [];
     }
-    public Event(int id, string eventType, Customer client, DateTime eventDate)
+    public Event(string id, string eventType, Customer client, DateTime eventDate)
     {
-        Id = id;
-        EventType = eventType;
+        Id = id.Trim().ToUpper();
+        _eventType = eventType.Trim().ToLower();
         Client = client;
-        EventDate = eventDate.Date;
-        ListOfServices = new();
+        _eventDate = eventDate.Date;
+        _listOfServices = [];
     }
     
-    //property
-    public double TotalCost
+    //properties
+    public double Deposit
     {
-        get
+        get => _deposit;
+        set
         {
-            return ListOfServices.Sum(item => item.service.Cost * item.quantity);
+            if(value < 0) throw new ArgumentException("Deposit cannot be negative");
+            _deposit = value;
         }
     }
     
+    public double TotalCost
+    {
+        get => _listOfServices.Sum(srv => srv.service.Cost * srv.quantity);
+    }
+    
     //methods
-    public void AddOrganizer(Organizer organizer)
-    {
-        InCharge = organizer;
-    }
-    public DateTime GetDate()
-    {
-        return EventDate;
-    }
-        public bool ExistService(string nameOfService)
-    {
-        if(nameOfService == null)
-            return false;
-        return ListOfServices.Any(s => s.service.ServiceName == nameOfService);
-    }
+    public void AddOrganizer(Organizer organizer) => InCharge = organizer;
+    
+    public bool AlreadyService(string nameOfService) => _listOfServices.Any(s => s.service.ServiceName == nameOfService);
+    
     public void AddService(Service service, int quantity)
     {
-        ListOfServices.Add((service, quantity));
+        if(quantity <= 0) throw new ArgumentException("Quantity cannot be negative or zero");
+        _listOfServices.Add((service, quantity));
     }
+    
     public void IncreaseServiceQuantity(Service service, int plus)
     {
-        int i = ListOfServices.FindIndex(s => s.service == service);
-        (Service service, int quantity) tupleService = ListOfServices[i];
-            tupleService.quantity += plus;
-            ListOfServices[i] = tupleService;
+        var i = _listOfServices.FindIndex(s => s.service == service);
+        var tupleService = _listOfServices[i];
+        tupleService.quantity += plus; 
+        _listOfServices[i] = tupleService;
     }
-    public void DeleteService(string nameOfService)
+    public void RemoveService(string nameOfService)
     {
-        (Service service, int quantity) srvDelete = ListOfServices.First(s => s.service.ServiceName == nameOfService);
-        ListOfServices.Remove(srvDelete);
+        var srvDelete = _listOfServices.First(s => s.service.ServiceName == nameOfService);
+        _listOfServices.Remove(srvDelete);
+    }
+    
+    public DateTime GetDate() => _eventDate;
+    
+    public bool CloserThan30() => GetDate().Date - DateTime.Today.Date < TimeSpan.FromDays(30);
+
+    public override string ToString()
+    {
+        if(Client == null)
+            return $"{Id}- {_eventType}, current cost: {TotalCost} ({_eventDate}) - client unknown";
+        
+        return $"{Id}- {_eventType}, current cost: {TotalCost}, ({_eventDate}) - client {Client.Lastname}, {Client.Firstname}";
+        
     }
 }

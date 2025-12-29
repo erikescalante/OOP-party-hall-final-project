@@ -1,15 +1,18 @@
 using System;
 
-namespace partyHall.Entities;
+namespace PartyHallProject.Entities;
 
-sealed public class Customer : Person
+public sealed class Customer : Person
 {
     //variables
-    public string Contact {get; private set;}
+    private string _contact;
     
     //constructor
-    public Customer(string firstname, string lastname, int dni, string contact) : base(firstname, lastname, dni)
+    public Customer(string firstname, string lastname, string dni, string contact) : base(firstname, lastname, dni)
     {
-        Contact = contact;
+        _contact = contact.Trim().ToLower();
     }
+    
+    //methods
+    public override string ToString() => $"{base.ToString()}, Contact: {_contact}";
 }
