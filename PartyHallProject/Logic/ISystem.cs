@@ -1,14 +1,14 @@
 using System;
-using partyHall.Entities;
+using PartyHallProject.Entities;
 
-namespace partyHall.Logic;
+namespace PartyHallProject.Logic;
 
-interface ISystem
+internal interface ISystem
 {
-    public bool AddService(Event anEvent, Service service, int quantity);
-    public bool DeleteService(Event anEvent, string nameService);
+    public bool AddService(string eventIdentify, string serviceName, int quantity);
+    public bool DeleteService(string eventIdentify, string nameService);
     public bool HireEmployee(Employee employee);
-    public bool DismissEmployee(int docket);
-    public bool ReserveHall(Event anEvent);
-    public bool CancelEvent(int idEvent);
+    public bool DismissEmployee(string docket);
+    public bool ReserveHall(Event? anEvent);
+    public bool CancelEvent(string idEvent);
 }

@@ -1,99 +1,158 @@
 using System;
 using System.Collections.Generic;
 
-using partyHall;
-using partyHall.Entities;
-using partyHall.Exceptions;
+using PartyHallProject.Entities;
 
-namespace partyHall.Logic;
+namespace PartyHallProject.Logic;
 
-sealed public class SystemLogic : ISystem
+/*CLASS WHERE ALL THE LOGIC FOR THE PROGRAM WILL BE INSTANCED*/
+   
+public sealed class SystemLogic : ISystem, ISubSystem
 {
     //variable
-    private PartyHall hall;
+    private PartyHall _hall;
     
     //constructor
-    public SystemLogic(PartyHall partyHall)
-    {
-        hall = partyHall;
-    }
+    public SystemLogic(PartyHall partyHall) => _hall = partyHall;
     
-    //menu methods
-    public bool AddService(Event anEvent, Service service, int quantity)
+    /*MAIN MENU METHODS*/
+    
+    /*by ISystem*/
+    public bool AddService(string eventIdentify, string serviceName, int quantity)
     { 
-        if(anEvent == null || service == null)
-            throw new NullReferenceException("Service or event null. Impossible to add.");
         if(quantity <= 0)
-            return false;
+            throw new ArgumentException("Quantity cannot be negative or zero.");
         
-        if(anEvent.ExistService(service.ServiceName))
+        var anEvent = _hall.Get<Event>(eventIdentify);
+        var service = _hall.Get<Service>(serviceName);
+        
+        if(anEvent == null || service == null || !_hall.Exist<Service>(service.ServiceName) || !_hall.Exist<Event>(anEvent.Id))
+            return false;
+
+        if(anEvent.AlreadyService(service.ServiceName))
             anEvent.IncreaseServiceQuantity(service, quantity);
         else
             anEvent.AddService(service, quantity);
         
         return true;
     }
-    public bool DeleteService(Event anEvent, string nameOfService)
+    public bool DeleteService(string eventIdentify, string nameOfService)
     {
-        if(anEvent == null || nameOfService == null)
-            throw new NullReferenceException("service or name of service null. Impossible to delete.");
+        var anEvent = _hall.Get<Event>(eventIdentify);
         
-        if(!anEvent.ExistService(nameOfService))
+        if(anEvent == null || !_hall.Exist<Service>(nameOfService) || !anEvent.AlreadyService(nameOfService))
             return false;
         
-        anEvent.DeleteService(nameOfService);
+        anEvent.RemoveService(nameOfService);
         return true;
     }
     public bool HireEmployee(Employee employee)
     {
-        if(hall == null || employee == null)
-            throw new NullReferenceException("hall or employee null. Impossible to operate.");
-        
-        if(hall.ExistEmployee(employee.Docket))
+        if(_hall.Exist<Employee>(employee.Docket))
             return false;
         
-        hall.AddEmployee(employee);
+        _hall.Add<Employee>(employee);
         return true;
     }
-    public bool DismissEmployee(int docketEmployee)
+    public bool DismissEmployee(string docketEmployee)
     {
-        if(hall == null)
-            throw new NullReferenceException("party hall null. Impossible to dimiss employee.");
-        
-        if(!hall.ExistEmployee(docketEmployee))
+        if(!_hall.Exist<Employee>(docketEmployee))
             return false;
         
-        hall.QuitEmployee(hall.GetEmployee(docketEmployee));
+        _hall.Quit<Employee>(docketEmployee);
         return true;
     }
-    public bool ReserveHall(Event theEvent)
+    public bool ReserveHall(Event? theEvent)
     {
-        if(hall == null)
-            throw new NullReferenceException("party hall null. Impossible to make a reservation.");
-        
-        if(hall.DateOccupied(theEvent.GetDate()))
-            throw new DuplicateReservationException($"the requested date ({theEvent.GetDate().Date}) is already occupied");
-        
-        hall.AddEvent(theEvent);
+        if(theEvent == null || _hall.Exist<Event>(theEvent.Id))
+            throw new NullReferenceException("Event null. Impossible to make a reservation.");
+        _hall.Add<Event>(theEvent);
         return true;
     }
-    public bool CancelEvent(int idEvent)
+    public bool CancelEvent(string idEvent)
     {
-        if(hall == null)
-            throw new NullReferenceException("party hall null. Impossible to cancel any event");
-        
-        if(!hall.ExistEvent(idEvent))
+        if(!_hall.Exist<Event>(idEvent))
             return false;
         
-        Event eventToDelete = hall.GetEvent(idEvent);
-        
-        hall.QuitEvent(eventToDelete);
+        _hall.Quit<Event>(idEvent);
         return true;
     }
-    public bool? IsCloserThan30(Event anEvent)
+    //BY ISubSystem
+    public void PrintEvents()
     {
-        if(anEvent == null)
-            return null;
-        return true;
+        var events = _hall.GetEventsList();
+
+        if (events.Count == 0)
+        {
+            Console.WriteLine("   --No events to display.");
+            return;
+        }
+        
+        foreach(var eventIndex in events)
+            Console.WriteLine(eventIndex.ToString());
+    }
+    public void PrintEmployees()
+    {
+        var employees = _hall.GetEmployeesList();
+
+        if (employees.Count == 0)
+        {
+            Console.WriteLine("   --No events to display.");
+            return;
+        }
+        
+        foreach(var employeeIndex in employees)
+            Console.WriteLine(employeeIndex.ToString());
+    }
+
+    public void PrintCustomers()
+    {
+        var events = _hall.GetEventsList();
+
+        if (events.Count == 0)
+        {
+            Console.WriteLine("   --No events to display.");
+            return;
+        }
+        
+        foreach(var eventIndex in events)
+            if(eventIndex.Client != null)
+                Console.WriteLine(eventIndex.Client.ToString());
+    }
+
+    public void PrintEvents(int month)
+    {
+        var events = _hall.GetEventsList();
+
+        if (events.Count == 0)
+        {
+            Console.WriteLine("   --No events to display.");
+            return;
+        }
+        
+        var index = 0;
+        foreach (var eventIndex in events)
+            if (eventIndex.GetDate().Month == month)
+            {
+                Console.WriteLine(eventIndex.ToString());
+                index++;
+            }
+        
+        if(index == 0)
+            Console.WriteLine("   --No events to display.");
+    }
+    
+    /*other methods*/
+    public void ListingServices()
+    {
+        var services = _hall.GetServicesList();
+        foreach(var srv in services)
+            Console.WriteLine($">> {srv}");
+    }
+    public void ListingOrganizers()
+    {
+        var employees = _hall.GetEmployeesList();
+        foreach(var employee in employees.Where(e => e is Organizer))
+            Console.WriteLine($">> {employee}");
     }
 }

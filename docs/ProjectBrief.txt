@@ -1,6 +1,5 @@
 Proyecto integrador. Ciclo 2025
 
-
 Pautas generales:
 
     1- Pueden conformar grupos de hasta 3 integrantes.
@@ -67,13 +66,13 @@ Consigna:
     
     La aplicación debe proveer, mediante un menú, las siguientes funcionalidades:
 
-    - Agregar un servicio
+    - Agregar un servicio.
 
     - Eliminar un servicio.
 
-    - Dar de alta un empleado/encargado
+    - Dar de alta un empleado/encargado.
 
-    - Dar de baja un empleado/encargado
+    - Dar de baja un empleado/encargado.
     
     - Reservar el salón para un evento. El cliente puede incluir en su pedido un solo servicio o
       varios. El salón toma una sola reserva para la misma fecha. En caso de que ya tenga una
@@ -83,5 +82,6 @@ Consigna:
     - Cancelar un evento. En caso que el cliente solicite la cancelación con más de un mes de
       anticipación a la fecha del servicio, no se le reintegra la seña. En otro caso, el cliente debe
       abonar el servicio completo.
-      Submenú de impresión: listado de eventos, de clientes, de empleados, listado de eventos de
-      un mes determinado
+    
+    - Submenú de impresión: listado de eventos, de clientes, de empleados, listado de eventos de
+      un mes determinado.

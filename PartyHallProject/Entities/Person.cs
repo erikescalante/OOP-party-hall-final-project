@@ -1,19 +1,34 @@
 using System;
 
-namespace partyHall.Entities;
+namespace PartyHallProject.Entities;
 
-abstract public class Person
+public abstract class Person
 {
     //variables
-    public string Firstname {get; protected set;}
-    public string Lastname {get; protected set;}
-    public int Dni {get; protected set;}
+    public string Firstname { get; }
+    public string Lastname { get; }
+    private string? _dni;
     
     //constructor
-    protected Person(string firstname, string lastname, int dni)
+    protected Person(string firstname, string lastname, string dni)
     {
-        FirstName = firstname;
-        Lastname = lastname;
-        Dni = dni;
+        Firstname = firstname.Trim().ToLower();
+        Lastname = lastname.Trim().ToLower();
+        Dni = dni.Trim();
     }
+    
+    //properties
+    private string? Dni
+    {
+        get => _dni;
+        init
+        {
+            if(value?.Length != 8 || !int.TryParse(value, out _)) 
+                throw new ArgumentException("DNI must be 8 digits");
+            _dni = value;
+        }
+    }
+
+    //methods
+    public override string ToString() => $"[{Dni}] {Firstname} {Lastname}";
 }
