@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.IO;
 
 using PartyHallProject.Entities;
 using PartyHallProject.Logic;
@@ -18,7 +19,6 @@ public sealed class Program
 
             try
             {
-
                 myHall.Add<Employee>(new Employee("mercury", "littlePlanet", "12345678", "1", 1000, "waiter"));
                 myHall.Add<Employee>(new Employee("venus", "hotPlanet", "23456789", "2", 1000, "waiter"));
                 myHall.Add<Employee>(new Employee("earth", "planet", "34567890", "3", 1000, "cook"));

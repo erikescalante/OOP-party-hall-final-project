@@ -1,5 +1,8 @@
 Proyecto integrador. Ciclo 2025
 
+NOTA: Muchas de las pautas, puntos de desarrollo y las consignas no fueron seguidas al pie de la letra
+      al momento de desarrollar el proyecto.
+
 Pautas generales:
 
     1- Pueden conformar grupos de hasta 3 integrantes.
