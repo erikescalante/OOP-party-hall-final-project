@@ -83,4 +83,4 @@ public sealed class Event
         return $"{Id}- {_eventType}, current cost: {TotalCost}, ({_eventDate}) - client {Client.Lastname}, {Client.Firstname}";
         
     }
-}
+}   
